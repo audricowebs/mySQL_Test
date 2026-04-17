@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div class="max-w-4xl mx-auto mt-10">
+
+<div class="bg-white p-5 rounded shadow flex justify-between">
+    <h1 class="text-xl font-bold">Sistem Absen</h1>
+    <button onclick="logout()" class="bg-red-500 text-white px-3 py-1 rounded">Logout</button>
+</div>
+
+<div class="bg-white mt-5 p-5 rounded shadow">
+
+<button onclick="absen()" class="bg-green-500 text-white px-4 py-2 rounded mb-4">
+    Absen Hari Ini
+</button>
+
+<table class="w-full border">
+<thead class="bg-gray-200">
+<tr>
+<th class="p-2">User</th>
+<th class="p-2">Tanggal</th>
+<th class="p-2">Waktu</th>
+</tr>
+</thead>
+<tbody id="t"></tbody>
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+const token = localStorage.getItem("token");
+if(!token) location.href="/login.html";
+
+async function absen(){
+    let res = await fetch("/api/absen",{
+        method:"POST",
+        headers:{authorization:token}
+    });
+
+    let data = await res.json();
+    alert(data.status || data.error);
+    load();
+}
+
+async function load(){
+    let res = await fetch("/api/absen",{headers:{authorization:token}});
+    let data = await res.json();
+
+    if(data.error) return alert(data.error);
+
+    let t = document.getElementById("t");
+    t.innerHTML="";
+
+    data.forEach(d=>{
+        t.innerHTML += `
+        <tr class="border">
+            <td class="p-2">${d.username}</td>
+            <td class="p-2">${d.tanggal}</td>
+            <td class="p-2">${d.waktu}</td>
+        </tr>`;
+    });
+}
+
+function logout(){
+    localStorage.removeItem("token");
+    location.href="/login.html";
+}
+
+load();
+
+</script>
+
+</body>
+</html>

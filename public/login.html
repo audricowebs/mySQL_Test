@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="flex items-center justify-center h-screen bg-gray-100">
+
+<div class="bg-white p-8 rounded shadow w-80">
+    <h2 class="text-2xl mb-4 text-center font-bold">Login</h2>
+
+    <input id="u" placeholder="Username" class="border p-2 w-full mb-3">
+    <input id="p" type="password" placeholder="Password" class="border p-2 w-full mb-3">
+
+    <button onclick="login()" class="bg-blue-500 text-white w-full p-2 rounded mb-2">Login</button>
+    <button onclick="register()" class="bg-gray-500 text-white w-full p-2 rounded">Register</button>
+</div>
+
+<script>
+
+async function register(){
+    let res = await fetch("/api/register",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+            username: document.getElementById("u").value,
+            password: document.getElementById("p").value
+        })
+    });
+
+    let data = await res.json();
+    alert(data.status || data.error);
+}
+
+async function login(){
+    let res = await fetch("/api/login",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+            username: document.getElementById("u").value,
+            password: document.getElementById("p").value
+        })
+    });
+
+    let data = await res.json();
+
+    if(data.token){
+        localStorage.setItem("token", data.token);
+        location.href="/";
+    } else {
+        alert(data.error);
+    }
+}
+
+</script>
+
+</body>
+</html>
